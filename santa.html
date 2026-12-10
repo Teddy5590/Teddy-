@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聖誕老人飛過星空｜慈濟大學經營管理學系</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0f233a; }
+
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+
+  #santa {
+    position: fixed; left: 0; top: 0; z-index: 1;
+    width: clamp(170px, 28vw, 300px);
+    pointer-events: none; opacity: 0; transition: opacity 0.4s ease; will-change: transform;
+  }
+  #santa svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  .leg { transform-box: fill-box; transform-origin: 50% 0; animation: run 0.45s ease-in-out infinite alternate; }
+  .leg.b { animation-delay: -0.225s; }
+  @keyframes run { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+
+  .hero {
+    position: fixed; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 0 16px; text-align: center; pointer-events: none;
+  }
+
+  .hero h1, .hero p, .hero a, .hero button { pointer-events: auto; }
+
+  .hero h1 {
+    color: #ffffff;
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+    font-weight: 500; font-size: clamp(2rem, 7vw, 4rem); letter-spacing: 0.3em;
+    text-shadow: 0 0 24px rgba(194, 155, 56, 0.45);
+  }
+
+  .hero p { color: rgba(255, 255, 255, 0.8); letter-spacing: 0.15em; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  .hero h1::selection, .hero p::selection { background: #c29b38; color: #0f233a; }
+
+  .btn {
+    margin-top: 12px; padding: 10px 28px;
+    border: 2px solid #c29b38; border-radius: 999px; background: transparent; color: #c29b38;
+    font: inherit; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    letter-spacing: 0.1em; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .btn:hover, .btn:focus-visible { background: #c29b38; color: #0f233a; }
+
+  .back { color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; text-decoration: none; letter-spacing: 0.1em; font-family: sans-serif; }
+  .back:hover { color: #c29b38; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #santa { opacity: 1; transform: translate(calc(100vw - 100% - 24px), 24px); transition: none; }
+    .leg { animation: none; }
+    .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- 聖誕老人與馴鹿（原創 SVG） -->
+<div id="santa" aria-hidden="true">
+  <svg viewBox="0 0 250 90">
+    <!-- 韁繩 -->
+    <path d="M62 40 Q120 30 176 50 M62 40 Q150 40 228 46" fill="none" stroke="#c29b38" stroke-width="1.2"/>
+    <path d="M74 58 L120 60 M150 60 L188 60" fill="none" stroke="#c29b38" stroke-width="1.5"/>
+    <!-- 雪橇 -->
+    <path d="M2 70 Q0 80 12 80 L72 80 Q82 80 86 70" fill="none" stroke="#c29b38" stroke-width="3" stroke-linecap="round"/>
+    <path d="M20 70 L20 80 M60 70 L60 80" stroke="#c29b38" stroke-width="2.5"/>
+    <!-- 禮物袋 -->
+    <ellipse cx="22" cy="40" rx="15" ry="15" fill="#7a5230"/>
+    <path d="M14 27 Q22 22 30 27" fill="none" stroke="#5a3a1e" stroke-width="2"/>
+    <rect x="8" y="34" width="10" height="10" fill="#2a9d8f"/>
+    <path d="M13 34 V44 M8 39 H18" stroke="#c29b38" stroke-width="1.5"/>
+    <!-- 聖誕老人 -->
+    <ellipse cx="50" cy="42" rx="13" ry="13" fill="#c1121f"/>
+    <path d="M58 40 L66 38" stroke="#c1121f" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="66" cy="38" r="2.6" fill="#ffffff"/>
+    <circle cx="52" cy="24" r="7.5" fill="#f2c9a0"/>
+    <path d="M44 25 Q46 38 53 37 Q60 38 60 25 Q56 29 52 29 Q47 29 44 25 Z" fill="#ffffff"/>
+    <path d="M44 20 Q49 6 62 12 Q58 14 60 20 Z" fill="#c1121f"/>
+    <rect x="43" y="18" width="18" height="4" rx="2" fill="#ffffff"/>
+    <circle cx="62" cy="12" r="2.6" fill="#ffffff"/>
+    <circle cx="55" cy="24" r="1" fill="#0f233a"/>
+    <!-- 雪橇車身 -->
+    <path d="M6 48 L66 48 Q76 48 76 58 L74 70 L16 70 Q6 70 6 60 Z" fill="#b22234"/>
+    <path d="M10 54 L70 54" stroke="#c29b38" stroke-width="2"/>
+    <!-- 馴鹿 1 -->
+    <g transform="translate(110 30)">
+      <line class="leg" x1="14" y1="33" x2="14" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg b" x1="18" y1="33" x2="18" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg b" x1="32" y1="33" x2="32" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg" x1="36" y1="33" x2="36" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="25" cy="28" rx="18" ry="8" fill="#8b5a2b"/>
+      <path d="M36 24 L45 11 L50 13 L43 30 Z" fill="#8b5a2b"/>
+      <ellipse cx="51" cy="11" rx="7" ry="4.5" fill="#8b5a2b"/>
+      <circle cx="58" cy="11" r="1.8" fill="#3b2412"/>
+      <circle cx="51" cy="9" r="0.9" fill="#0f233a"/>
+      <path d="M47 7 L44 0 M45.5 3.5 L41 2 M51 7 L53 0 M52 3.5 L56 1.5" stroke="#e0c48a" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M8 25 L4 22" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- 馴鹿 2 -->
+    <g transform="translate(180 30)">
+      <line class="leg b" x1="14" y1="33" x2="14" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg" x1="18" y1="33" x2="18" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg" x1="32" y1="33" x2="32" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line class="leg b" x1="36" y1="33" x2="36" y2="45" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="25" cy="28" rx="18" ry="8" fill="#8b5a2b"/>
+      <path d="M36 24 L45 11 L50 13 L43 30 Z" fill="#8b5a2b"/>
+      <ellipse cx="51" cy="11" rx="7" ry="4.5" fill="#8b5a2b"/>
+      <circle cx="58" cy="11" r="1.8" fill="#3b2412"/>
+      <circle cx="51" cy="9" r="0.9" fill="#0f233a"/>
+      <path d="M47 7 L44 0 M45.5 3.5 L41 2 M51 7 L53 0 M52 3.5 L56 1.5" stroke="#e0c48a" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M8 25 L4 22" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </svg>
+</div>
+
+<div class="hero">
+  <h1>聖誕快樂</h1>
+  <p>慈濟大學經營管理學系 祝您佳節愉快</p>
+  <button type="button" class="btn" id="santaBtn">召喚聖誕老人</button>
+  <a class="back" href="index.html">← 回到〈仰望經管的星空〉</a>
+</div>
+
+<script>
+(function () {
+  var COUNT = 50, MAX_DPR = 2;
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, dpr = 1, stars = [], dust = [];
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rand(a, b) { return Math.random() * (b - a) + a; }
+  function makeStar(atBottom) {
+    return { x: rand(0, W), y: atBottom ? H + rand(0, 40) : rand(0, H), r: rand(0.6, 2.2),
+             speed: rand(8, 30), sway: rand(0.2, 0.8), phase: rand(0, Math.PI * 2),
+             alpha: rand(0.25, 0.75), twinkle: rand(0.5, 1.5),
+             color: Math.random() < 0.65 ? '255,255,255' : '194,155,56' };
+  }
+
+  function resize() {
+    var oldW = W || window.innerWidth, oldH = H || window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var i = 0; i < stars.length; i++) { stars[i].x *= W / oldW; stars[i].y *= H / oldH; }
+    if (reduceMotion) draw(0);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var p = stars[i];
+      var a = p.alpha * (0.7 + 0.3 * Math.sin(t * p.twinkle + p.phase));
+      ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 0.5 + p.phase) * p.sway * 6, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.color + ',' + a.toFixed(3) + ')'; ctx.fill();
+    }
+    for (var j = 0; j < dust.length; j++) {
+      var d = dust[j];
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + d.color + ',' + (d.life * 0.9).toFixed(3) + ')'; ctx.fill();
+    }
+  }
+
+  function update(dt) {
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].y -= stars[i].speed * dt;
+      if (stars[i].y < -10) stars[i] = makeStar(true);
+    }
+    for (var j = dust.length - 1; j >= 0; j--) {
+      var d = dust[j];
+      d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt / 1.8;
+      if (d.life <= 0) dust.splice(j, 1);
+    }
+  }
+
+  var santaEl = document.getElementById('santa');
+  var santa = { active: false, start: 0, dur: 8, baseY: 100, amp: 30, next: 0.8 };
+
+  function launchSanta(t) {
+    santa.active = true; santa.start = t;
+    santa.baseY = rand(H * 0.12, H * 0.6); santa.amp = rand(20, 50);
+    santaEl.style.opacity = '1';
+  }
+
+  function updateSanta(t) {
+    if (!santa.active) { if (t >= santa.next) launchSanta(t); return; }
+    var sw = santaEl.offsetWidth, sh = santaEl.offsetHeight;
+    var p = (t - santa.start) / santa.dur;
+    if (p >= 1) { santa.active = false; santaEl.style.opacity = '0'; santa.next = t + rand(0.8, 1.5); return; }
+    var span = W + sw * 2, k = Math.PI * 3;
+    var x = -sw + p * span;
+    var y = santa.baseY + santa.amp * Math.sin(p * k);
+    var angle = Math.atan2(santa.amp * k * Math.cos(p * k), span);
+    santaEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + angle.toFixed(3) + 'rad)';
+    for (var n = 0; n < 3; n++) {
+      if (dust.length > 220) break;
+      dust.push({ x: x + sw * 0.04 + rand(-5, 5), y: y + sh * 0.85 + rand(-5, 5),
+                  vx: rand(-30, -5), vy: rand(5, 30), r: rand(0.8, 2.4), life: 1,
+                  color: Math.random() < 0.6 ? '194,155,56' : '255,255,255' });
+    }
+  }
+
+  var last = 0;
+  function loop(now) {
+    var t = now / 1000, dt = last ? Math.min(t - last, 0.05) : 0;
+    last = t;
+    updateSanta(t); update(dt); draw(t);
+    requestAnimationFrame(loop);
+  }
+
+  var queued = false;
+  window.addEventListener('resize', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; resize(); });
+  });
+
+  resize();
+  for (var i = 0; i < COUNT; i++) stars.push(makeStar(false));
+  if (reduceMotion) draw(0); else requestAnimationFrame(loop);
+
+  document.getElementById('santaBtn').addEventListener('click', function () {
+    launchSanta(performance.now() / 1000);
+  });
+})();
+</script>
+
+</body>
+</html>
