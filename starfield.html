@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慈濟大學經營管理學系</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0f233a;
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    pointer-events: none; /* 不攔截滑鼠，讓文字可被選取 */
+  }
+
+  .hero {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    color: #ffffff;
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 5vw, 3.2rem);
+    letter-spacing: 0.25em;
+    text-align: center;
+    line-height: 1.4;
+    text-shadow: 0 0 24px rgba(194, 155, 56, 0.35);
+  }
+
+  .hero h1::selection {
+    background: #c29b38;
+    color: #0f233a;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="hero">
+  <h1>慈濟大學經營管理學系</h1>
+</div>
+
+<script>
+(function () {
+  var PARTICLE_COUNT = 50;          // 控制在 60 顆以內
+  var MAX_DPR = 2;                  // 限制最高像素比，兼顧清晰與手機效能
+  var COLORS = ['255,255,255', '194,155,56']; // 白色、暖金 #c29b38
+
+  var canvas = document.getElementById('sky');
+  var ctx = canvas.getContext('2d');
+  var width = 0, height = 0, dpr = 1;
+  var particles = [];
+  var lastTime = 0;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function createParticle(atBottom) {
+    return {
+      x: rand(0, width),
+      y: atBottom ? height + rand(0, 40) : rand(0, height),
+      r: rand(0.6, 2.2),
+      speed: rand(8, 30),                 // 每秒上升像素，速度各不相同
+      sway: rand(0.2, 0.8),               // 左右擺動幅度
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.25, 0.75),
+      twinkle: rand(0.5, 1.5),            // 閃爍頻率
+      color: Math.random() < 0.65 ? COLORS[0] : COLORS[1]
+    };
+  }
+
+  function resize() {
+    var oldW = width || window.innerWidth;
+    var oldH = height || window.innerHeight;
+
+    dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    // 實際像素尺寸 = CSS 尺寸 × devicePixelRatio，避免模糊
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 依比例調整既有粒子位置，縮放後分布依然均勻
+    for (var i = 0; i < particles.length; i++) {
+      particles[i].x *= width / oldW;
+      particles[i].y *= height / oldH;
+    }
+
+    if (reduceMotion) draw(0);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, width, height);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      var a = p.alpha * (0.7 + 0.3 * Math.sin(t * p.twinkle + p.phase));
+      var x = p.x + Math.sin(t * 0.5 + p.phase) * p.sway * 6;
+
+      ctx.beginPath();
+      ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.color + ',' + a.toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+
+  function update(dt) {
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.y -= p.speed * dt;
+      if (p.y < -10) particles[i] = createParticle(true); // 飄出上方後從底部重生
+    }
+  }
+
+  function loop(now) {
+    var t = now / 1000;
+    // 以時間差計算位移，不同更新率的螢幕速度一致；切換分頁回來時避免跳動
+    var dt = lastTime ? Math.min(t - lastTime, 0.05) : 0;
+    lastTime = t;
+
+    update(dt);
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+
+  // resize 事件以 requestAnimationFrame 節流
+  var resizeQueued = false;
+  window.addEventListener('resize', function () {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () {
+      resizeQueued = false;
+      resize();
+    });
+  });
+
+  resize();
+  for (var i = 0; i < PARTICLE_COUNT; i++) particles.push(createParticle(false));
+
+  if (reduceMotion) {
+    draw(0); // 使用者偏好減少動態時，只顯示靜態星空
+  } else {
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+
+</body>
+</html>
